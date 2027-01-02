@@ -52,5 +52,6 @@ jobs:
     if: success()
     runs-on: ubuntu-latest
     environment: staging
+    permissions: {}
     steps:
       - run: echo "Proceeding to next stage..."
