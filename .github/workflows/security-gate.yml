@@ -46,15 +46,6 @@ jobs:
           advanced-security: false
           min-severity: medium
 
-  autofix-hint:
-    name: Manual Auto-Fix Prompt
-    needs: [secret-scan, pipeline-audit]
-    if: failure()
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          echo "Gate failed. Run zizmor-autofix.yml manually via workflow_dispatch (or open a fix PR), then re-run."
-
   next-stage:
     name: Next Stage (Gated)
     needs: [secret-scan, pipeline-audit]
