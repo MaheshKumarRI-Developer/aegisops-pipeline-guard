@@ -18,13 +18,13 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@<CHECKOUT_V6_SHA> # v6
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v3
+        uses: gitleaks/gitleaks-action@<GITLEAKS_V3_SHA> # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -36,7 +36,7 @@ jobs:
       security-events: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@<CHECKOUT_V6_SHA> # v6
         with:
           persist-credentials: false
 
@@ -45,3 +45,21 @@ jobs:
         with:
           advanced-security: false
           min-severity: medium
+
+  autofix-hint:
+    name: Manual Auto-Fix Prompt
+    needs: [secret-scan, pipeline-audit]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Gate failed. Run zizmor-autofix.yml manually via workflow_dispatch (or open a fix PR), then re-run."
+
+  next-stage:
+    name: Next Stage (Gated)
+    needs: [secret-scan, pipeline-audit]
+    if: success()
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Security gate passed. Proceeding to next stage..."
